@@ -1,0 +1,5 @@
+- 8 columns: "Observation station","Year","Month","Day","Time [Local time]","Average temperature [°C]","Maximum temperature [°C]","Minimum temperature [°C]"
+- Delimiter: Data is separated by comma and wrapped in " "
+- Date format: no 0 before day that is less than 10, write in Year Month Day
+- Missing data: No missing data
+- Amount of data: Start from 2/12/2016 - 2/12/2026 with 3652 records
