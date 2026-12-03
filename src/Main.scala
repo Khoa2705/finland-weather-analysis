@@ -9,9 +9,12 @@ import scala.io.Source
   val source = Source.fromFile(fileLocation)
   val rows = source.getLines()
 
-// Take first 5 rows
-  val firstFiveRows = rows.take(5).foreach(println)
+// Print how many days have the average temperature recorded
+  println(Analyzer.actualAverageTempRecord().size)
 
+// Print the number of days in the dataset
+  println(Analyzer.totalRecords.size)
+  
   source.close()
 
 end analysis
