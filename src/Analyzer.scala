@@ -1,3 +1,5 @@
+import Analyzer.WeatherStatus
+
 import scala.io.Source
 import scala.math.*
 
@@ -14,8 +16,6 @@ object Analyzer:
   def actualAverageTempRecord(): Vector[DailyWeather] =
     val averageTempRecorded = records.filter( data => data.averageTemp.isDefined)
     averageTempRecorded
-
-  def totalRecords = dataWithoutDescript
 
   def mean(sample: Vector[Option[Double]]) = sample.flatten.sum / sample.count(_.isDefined)
 
@@ -37,5 +37,19 @@ object Analyzer:
     val dayMean = mean(averageTempForGroup)
     val dayDeviation = deviation(averageTempForGroup)
     dayAndMonth -> DayAndMonth(dayAndMonth._1, dayAndMonth._2, dayMean, dayDeviation) )
+
+  enum WeatherStatus:
+    case Normal, UnusuallyHot, UnusuallyCold
+
+  val classifiedDays =
+    daysWithoutLeapDay.flatMap( row => row.averageTemp.map( realAverageTemp =>
+      val specificDay = meanAndDeviationByGroup(row.day, row.month)
+      if realAverageTemp > specificDay.mean + 2 * specificDay.deviation then
+        row -> WeatherStatus.UnusuallyHot
+      else if realAverageTemp < specificDay.mean - 2 * specificDay.deviation then
+        row -> WeatherStatus.UnusuallyCold
+      else
+        row -> WeatherStatus.Normal ) )
+
 
   source.close()
