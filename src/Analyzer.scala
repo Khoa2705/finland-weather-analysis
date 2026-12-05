@@ -27,6 +27,15 @@ object Analyzer:
 
   val takeAverageTemp = records.map( row => row.averageTemp)
 
-  source.close()
+  val daysWithoutLeapDay = records.filterNot( row => row.month == 2 && row.day == 29)
 
-  //val test = Vector(Some(12.0), Some(10.0), Some(15.0), Some(30.6), None, None)
+  val groupOfDayAndMonth = daysWithoutLeapDay.groupBy( row => (row.day, row.month) )
+
+  // Take average temp for each group, compute mean and deviation on all group then put it into case class DayAndMonth
+  val meanAndDeviationByGroup = groupOfDayAndMonth.map( (dayAndMonth, dailyWeather) =>
+    val averageTempForGroup = dailyWeather.map( _.averageTemp)
+    val dayMean = mean(averageTempForGroup)
+    val dayDeviation = deviation(averageTempForGroup)
+    dayAndMonth -> DayAndMonth(dayAndMonth._1, dayAndMonth._2, dayMean, dayDeviation) )
+
+  source.close()
