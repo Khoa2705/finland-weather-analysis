@@ -1,4 +1,5 @@
 import Analyzer.WeatherStatus
+import Analyzer.WeatherStatus.{UnusuallyCold, UnusuallyHot}
 
 import scala.io.Source
 import scala.math.*
@@ -41,6 +42,7 @@ object Analyzer:
   enum WeatherStatus:
     case Normal, UnusuallyHot, UnusuallyCold
 
+  // Abnormal is defined by T exceeds mean + 2*deviation
   val classifiedDays =
     daysWithoutLeapDay.flatMap( row => row.averageTemp.map( realAverageTemp =>
       val specificDay = meanAndDeviationByGroup(row.day, row.month)
@@ -50,6 +52,15 @@ object Analyzer:
         row -> WeatherStatus.UnusuallyCold
       else
         row -> WeatherStatus.Normal ) )
+
+  // Sorting rule: sort by standard score (z-score): (averageTemp - mean) / deviation
+  val top10Hottest = classifiedDays.filter( _._2 == WeatherStatus.UnusuallyHot).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
+    val specificDay = meanAndDeviationByGroup(row.day, row.month)
+    (realAverageTemp - specificDay.mean) / specificDay.deviation) ).reverse.take(10)
+
+  val top10Coldest = classifiedDays.filter( _._2 == WeatherStatus.UnusuallyCold).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
+    val specificDay = meanAndDeviationByGroup(row.day, row.month)
+    (realAverageTemp - specificDay.mean) / specificDay.deviation) ).take(10)
 
 
   source.close()
