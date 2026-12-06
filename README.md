@@ -19,3 +19,20 @@ Because 29/2 only appears twice over the 10-year period, I cross it out as the s
 * Prediction: Based on the 68-95-99.7 rule, it is expected that around 183 days (5%) will be considered anomalies. 
 * Result: 118 days (3.23%), including 42 unusually hot days and 76 unusually cold days.
 * **Reason**: Because the sample is small (N=10) so even when a year experienced extreme weather, it will cause the standard deviation to diverge significantly, making the threeshold ±2 standard deviations bigger than usual.
+
+## How to Run
+
+### Prerequisites
+- **JDK:** 17 or higher
+- **Scala:** 3.x
+- **Data file:** Ensure `kaisaniemi daily.csv` is placed inside the `data/` directory at the project root (`data/kaisaniemi daily.csv`).
+
+### Running in IntelliJ IDEA
+1. Open the project root folder in IntelliJ IDEA and wait for Scala indexing to complete.
+2. Open `src/Main.scala`.
+3. Click the green **Run** icon next to `@main def analysis()` (make sure the working directory is set to the project root).
+
+### Predictions for comparing two methods (IQR and standard deviation):
+1. IQR will most likely be more precise in computing anomalies because it is not affected by extra large values, while standard deviation will experience a significant shift when a big enough outlier appears.
+2. I guess IQR will find more than 118 days compared to the standard deviation method since its threshold is not stretched because of an extreme year.
+3. However, its disadvantage is that it may ignore the magnitude of large values at both tails.
