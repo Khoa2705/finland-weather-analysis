@@ -15,22 +15,39 @@
 // Print the size of the mean and standard deviation by group of month and day
   println("Number of group classified by mean and standard deviation: " + Analyzer.meanAndDeviationByGroup.size)
 
-// Print the unusually hot days
-  println("Number of extreme hot days: " + Analyzer.classifiedDays.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot))
+// Print the unusually hot days by mean and deviation
+  println("Number of extreme hot days: " + Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot))
 
-// Print the unusually cold days
-  println("Number of extreme cold days: " + Analyzer.classifiedDays.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold))
+// Print the unusually cold days by mean and deviation
+  println("Number of extreme cold days: " + Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold))
 
-// Print the total abnormal days
-  println(s"Number of anomalies: ${Analyzer.classifiedDays.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDays.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
+// Print the total abnormal days by mean and deviation
+  println(s"Number of anomalies: ${Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
 
 // Print 10 hottest days
   println("Top 10 hottest days: ")
-  println(Analyzer.top10Hottest.foreach(println))
+  Analyzer.top10Hottest.foreach(println)
 
 // Print 10 coldest days
   println("Top 10 coldest days: ")
-  println(Analyzer.top10Coldest.foreach(println))
+  Analyzer.top10Coldest.foreach(println)
 
+// Print the unusually hot days by iqr
+  println("Number of extreme hot days (by IQR): " + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot))
+
+// Print the unusually cold days by iqr
+  println("Number of extreme cold days (by IQR): " + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold))
+
+// Print the total abnormal days by iqr
+  println(s"Number of anommalies (by IQR): ${Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
+
+// Print the anomalies in which the mean and deviation method marks but not the iqr method
+  println("Mean and deviation difference from iqr: " + Analyzer.meanDiffByIQR.size)
+
+// Print the anomalies in which the iqr marks but not the mean and deviation method
+  println("IQR difference from mean and deviation: " + Analyzer.iqrDiffByMean.size)
+
+// Print the total anomalies that both methods marked
+  println("Intersect in two methods: " + Analyzer.intersectInTwoMethods.size)
 
 end analysis

@@ -1,5 +1,5 @@
 import Analyzer.WeatherStatus
-import Analyzer.WeatherStatus.{UnusuallyCold, UnusuallyHot}
+import Analyzer.WeatherStatus.{Normal, UnusuallyCold, UnusuallyHot}
 
 import scala.io.Source
 import scala.math.*
@@ -42,8 +42,8 @@ object Analyzer:
   enum WeatherStatus:
     case Normal, UnusuallyHot, UnusuallyCold
 
-  // Abnormal is defined by T exceeds mean + 2*deviation
-  val classifiedDays =
+  // Abnormal is defined by T exceeds mean + 2 * deviation
+  val classifiedDaysByMeanAndDeviation =
     daysWithoutLeapDay.flatMap( row => row.averageTemp.map( realAverageTemp =>
       val specificDay = meanAndDeviationByGroup(row.day, row.month)
       if realAverageTemp > specificDay.mean + 2 * specificDay.deviation then
@@ -54,13 +54,62 @@ object Analyzer:
         row -> WeatherStatus.Normal ) )
 
   // Sorting rule: sort by standard score (z-score): (averageTemp - mean) / deviation
-  val top10Hottest = classifiedDays.filter( _._2 == WeatherStatus.UnusuallyHot).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
+  val top10Hottest = classifiedDaysByMeanAndDeviation.filter( _._2 == WeatherStatus.UnusuallyHot).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
     val specificDay = meanAndDeviationByGroup(row.day, row.month)
     (realAverageTemp - specificDay.mean) / specificDay.deviation) ).reverse.take(10)
 
-  val top10Coldest = classifiedDays.filter( _._2 == WeatherStatus.UnusuallyCold).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
+  val top10Coldest = classifiedDaysByMeanAndDeviation.filter( _._2 == WeatherStatus.UnusuallyCold).map( _._1).sortBy( row => row.averageTemp.map( realAverageTemp =>
     val specificDay = meanAndDeviationByGroup(row.day, row.month)
     (realAverageTemp - specificDay.mean) / specificDay.deviation) ).take(10)
+
+  def median(sample: Vector[Option[Double]]): Double =
+    val ascending = sample.flatten.sorted
+    val sampleSize = ascending.size
+    if sampleSize % 2 == 0 then
+      (ascending.apply(sampleSize / 2) + ascending.apply((sampleSize - 1) / 2)) /2
+    else
+      ascending.apply( sampleSize / 2)
+
+  def IQRAndQ1AndQ3(sample: Vector[Option[Double]]): Quartile =
+    val ascending = sample.flatten.sorted
+    val sampleSize = ascending.size
+    val splitSample = ascending.splitAt(sampleSize / 2)
+    if sampleSize % 2 == 0 then
+      val q1 = median(splitSample._1.map(Some(_)))
+      val q3 = median(splitSample._2.map(Some(_)))
+      Quartile(q1, q3, q3 - q1)
+    else
+      val q1 = median(splitSample._1.map(Some(_)))
+      val q3 = median(splitSample._2.tail.map(Some(_)))
+      Quartile(q1, q3, q3 - q1)
+
+  val iqrByGroup: Map[(Int, Int), Quartile] = groupOfDayAndMonth.map( (dayAndMonth, dailyWeather) =>
+    val averageTemp = dailyWeather.map( _.averageTemp)
+    val iqr = IQRAndQ1AndQ3(averageTemp)
+    dayAndMonth -> iqr )
+
+  val classifiedDaysByIQR: Vector[(DailyWeather, WeatherStatus)] =
+    daysWithoutLeapDay.flatMap( row => row.averageTemp.map( realAverageTemp =>
+      val specificDay = iqrByGroup(row.day, row.month)
+      if realAverageTemp > specificDay.q3 + 1.5 * specificDay.iqr then
+        row -> WeatherStatus.UnusuallyHot
+      else if realAverageTemp < specificDay.q1 - 1.5 * specificDay.iqr then
+        row -> WeatherStatus.UnusuallyCold
+      else
+        row -> WeatherStatus.Normal ))
+
+  val setOfClassifiedDaysByIQR = classifiedDaysByIQR.filter( _._2 != Normal).toSet
+
+  val setOfClassifiedDaysByMeanAndDeviation = classifiedDaysByMeanAndDeviation.filter( _._2 != Normal).toSet
+  
+  val intersectInTwoMethods = setOfClassifiedDaysByIQR.intersect(setOfClassifiedDaysByMeanAndDeviation)
+  
+  val iqrDiffByMean = setOfClassifiedDaysByIQR.diff(setOfClassifiedDaysByMeanAndDeviation)
+  
+  val meanDiffByIQR = setOfClassifiedDaysByMeanAndDeviation.diff(setOfClassifiedDaysByIQR)
+
+
+
 
 
   source.close()
