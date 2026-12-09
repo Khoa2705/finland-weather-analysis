@@ -54,4 +54,12 @@
   println("Temperature range for each month: ")
   Analyzer.sortedTempRange.foreach(println)
 
+// Print the percentage of anomalies in each year by the IQR method
+  println("The percentage of anomalies in each year by the IQR method: ")
+  Analyzer.percentageIQR.foreach(println)
+  
+// Print the percentage of anomalies in each year by the mean and deviation method
+  println("The percentage of anomalies in each year by the mean and standard deviation method: ")
+  Analyzer.percentageMean.foreach(println)
+
 end analysis

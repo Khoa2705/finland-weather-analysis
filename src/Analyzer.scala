@@ -115,4 +115,18 @@ object Analyzer:
 
   val sortedTempRange = validMaxAndMin.groupBy( _.month).map( (month, monthRange) => month -> mean(monthRange.map(dayRange => dayRange.range)) ).toVector.sortBy( _._1)
 
+  val daysPerYear = daysWithoutLeapDay.groupBy( _.year).map( (year, dailyWeather) => year -> dailyWeather.size ).toVector.sortBy( _._1).toMap
+
+  val anomaliesInAYearIQR = classifiedDaysByIQR.filterNot(_._2 == Normal).groupBy(_._1.year).map( (year, status) => year -> status.size )
+
+  val anomaliesInAYearMean = classifiedDaysByMeanAndDeviation.filterNot(_._2 == Normal).groupBy(_._1.year).map( (year, status) => year->  status.size )
+
+  val percentageIQR = daysPerYear.map( (year, days) =>
+    val anomalies = anomaliesInAYearIQR.getOrElse(year, 0)
+    year -> (anomalies * 1.0 / days * 100)).toVector.sortBy( _._1)
+
+  val percentageMean = daysPerYear.map( (year, days) =>
+    val anomalies = anomaliesInAYearMean.getOrElse(year, 0)
+    year -> (anomalies * 1.0 / days * 100)).toVector.sortBy( _._1)
+
   source.close()
