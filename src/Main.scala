@@ -50,4 +50,8 @@
 // Print the total anomalies that both methods marked
   println("Intersect in two methods: " + Analyzer.intersectInTwoMethods.size)
 
+// Print the temperature range for each month
+  println("Temperature range for each month: ")
+  Analyzer.sortedTempRange.foreach(println)
+
 end analysis

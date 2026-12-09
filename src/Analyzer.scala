@@ -108,8 +108,11 @@ object Analyzer:
   
   val meanDiffByIQR = setOfClassifiedDaysByMeanAndDeviation.diff(setOfClassifiedDaysByIQR)
 
+  def rangeTemp(max: Option[Double], min: Option[Double]) =
+    max.flatMap( realMax => min.map( realMin => realMax - realMin) )
 
+  val validMaxAndMin = records.filterNot( row => row.maxTemp.isEmpty || row.minTemp.isEmpty).map( row => TempRange(row.month, rangeTemp(row.maxTemp, row.minTemp)))
 
-
+  val sortedTempRange = validMaxAndMin.groupBy( _.month).map( (month, monthRange) => month -> mean(monthRange.map(dayRange => dayRange.range)) ).toVector.sortBy( _._1)
 
   source.close()
