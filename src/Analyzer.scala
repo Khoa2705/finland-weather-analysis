@@ -14,9 +14,8 @@ object Analyzer:
       val daily = set.filterNot( _ == '"').split(",")
       DailyWeather(daily(0), daily(1).toInt, daily(2).toInt, daily(3).toInt, daily(5).toDoubleOption, daily(6).toDoubleOption, daily(7).toDoubleOption))
 
-  def actualAverageTempRecord(): Vector[DailyWeather] =
-    val averageTempRecorded = records.filter( data => data.averageTemp.isDefined)
-    averageTempRecorded
+  // Return data where average temp is defined
+  def actualAverageTempRecord(): Vector[DailyWeather] = records.filter( data => data.averageTemp.isDefined)
 
   def mean(sample: Vector[Option[Double]]) = sample.flatten.sum / sample.count(_.isDefined)
 
@@ -26,10 +25,12 @@ object Analyzer:
     val sumOfSquares = realData.map( x => (x - average) * (x - average) ).sum
     sqrt( sumOfSquares / (realData.size - 1 ) )
 
+  // Return the averageTemp of every day in the period
   val takeAverageTemp = records.map( row => row.averageTemp)
 
   val daysWithoutLeapDay = records.filterNot( row => row.month == 2 && row.day == 29)
 
+  // Group the data by day and month, meaning the same day and month in the 10-year period (etc. 1/1/2016, 1/1/2917, 1/1/2018, ...)
   val groupOfDayAndMonth = daysWithoutLeapDay.groupBy( row => (row.day, row.month) )
 
   // Take average temp for each group, compute mean and deviation on all group then put it into case class DayAndMonth
@@ -70,6 +71,7 @@ object Analyzer:
     else
       ascending.apply( sampleSize / 2)
 
+  // Return q1, q3 and IQR
   def IQRAndQ1AndQ3(sample: Vector[Option[Double]]): Quartile =
     val ascending = sample.flatten.sorted
     val sampleSize = ascending.size
