@@ -20,9 +20,9 @@ Because 29/2 only appears twice over the 10-year period, I excluded it as the sa
 
 ### Running in IntelliJ IDEA
 1. Open the project root folder in IntelliJ IDEA and wait for Scala indexing to complete.
-2. Open `src/Main.scala`.
-3. Click the green **Run** icon next to `@main def analysis()` (make sure the working directory is set to the project root).
-
+2. If prompted with **"No Scala SDK in module"**, click **Setup Scala SDK** and select **Scala 3.x** (also ensure **JDK 17+** is selected under **File > Project Structure > Project**).
+3. Right-click the `src` folder and select **Mark Directory as > Sources Root** (the folder icon will turn blue).
+4. Open `src/Main.scala` and click the green **Run** icon next to `@main def analysis()` (make sure the working directory is set to the project root).
 ## Predictions (Made Before Reading the Data)
 
 ### Initial Anomaly Predictions
