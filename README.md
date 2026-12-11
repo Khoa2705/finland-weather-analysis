@@ -30,7 +30,7 @@ Because 29/2 only appears twice over the 10-year period, I excluded it as the sa
 4. Open `src/Main.scala` and click the green **Run** icon next to `@main def analysis()` (make sure the working directory is set to the project root).
 ## Predictions (Made Before Reading the Data)
 
-### Initial Anomaly Predictions (Written before analyzing the data and writting the program)
+### Initial Anomaly Predictions (Written before analyzing the data and writing the program)
 1. December will be the month with the most anomalies because it depends heavily on wind and sunlight at that time, and because December is the start of winter so temperatures might vary a lot.
 2. Abnormal days will mostly be cold days, since there are periods when the temperature drops for several days and then goes back to normal (from what I have observed).
 3. Around 25% of the data will be marked (for example, when there is a week when the temperature stays below -5°C and then goes back over 0°C).
@@ -62,21 +62,21 @@ Because 29/2 only appears twice over the 10-year period, I excluded it as the sa
 2. My fourth prediction (about an upward trend in abrupt weather in recent years) was proven wrong, since anomaly rates remain relatively low across most years (around 0–3%) and only spike in specific years (**2018**, **2019**, and **2021**).
 
 ### Monthly Anomalies Distribution
-- **IQR Method (`138` total):** Anomalies are highest in **March, August, and December (`17` days each)**, followed by **November (`16` days)**, while **September** is the most stable month with only **`1` abnoraml day** across the 10-year period.
+- **IQR Method (`138` total):** Anomalies are highest in **March, August, and December (`17` days each)**, followed by **November (`16` days)**, while **September** is the most stable month with only **`1` anomalous day** across the 10-year period.
 - **Standard Deviation Method (`118` total):** **January** has the highest count (**`16` days**), followed by **March, May, August, November, and December (`12` days each)**, with **September** again recording only **`1` day**.
 
 ### Consecutive Anomaly Streaks
-- Under the `IQR` method, anomalies streaks extend up to **7 days** from `2018/2/26 – 2018/3/4` and **6 days** from `2021/12/24 – 2021/12/29`, both are unusually cold.
-- This confirms that extreme weather tend to cluster across consecutive days rather than occurring in isolation.
+- Under the `IQR` method, anomaly streaks extend up to **7 days** from `2018/2/26 – 2018/3/4` and **6 days** from `2021/12/24 – 2021/12/29`, both are unusually cold.
+- This confirms that extreme weather tends to cluster across consecutive days rather than occurring in isolation.
 
 ### Summary of Predictions vs. Actual Results
-| Prediction                              | Actual Result                                                                                                                     | Status    |
-|:----------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------|:----------|
-| **1. December has the most anomalies**  | December ranks among the top months for fluctuations, but does not have the highest anomalies compare to January, March or August | **False** |
-| **2. Most anomalies are cold days**     | 76 cold days vs. 42 hot days (under `±2σ`)                                                                                        | **True**  |
-| **3. ~25% of days will be marked**      | 3.23% (`±2σ`) and 3.78% (`IQR`)                                                                                                   | **False** |
-| **4. Recent years have more anomalies** | Spikes in 2018 (6.85%) and 2021 (7.40%), not a trend and not affected by climate change as expected                               | **False** |
-| **5. IQR detects more days than `±2σ`** | 138 days (IQR) vs. 118 days (`±2σ`)                                                                                               | **True**  |
+| Prediction                              | Actual Result                                                                                                                      | Status    |
+|:----------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------|:----------|
+| **1. December has the most anomalies**  | December ranks among the top months for fluctuations, but does not have the highest anomalies compared to January, March or August | **False** |
+| **2. Most anomalies are cold days**     | 76 cold days vs. 42 hot days (under `±2σ`)                                                                                         | **True**  |
+| **3. ~25% of days will be marked**      | 3.23% (`±2σ`) and 3.78% (`IQR`)                                                                                                    | **False** |
+| **4. Recent years have more anomalies** | Spikes in 2018 (6.85%) and 2021 (7.40%), not a trend and not affected by climate change as expected                                | **False** |
+| **5. IQR detects more days than `±2σ`** | 138 days (IQR) vs. 118 days (`±2σ`)                                                                                                | **True**  |
 
 ## Limitations
 1. The data is only taken from a single station in **Kaisaniemi**, which is close to the Baltic Sea (the sea helps moderate coastal temperatures).
@@ -84,4 +84,4 @@ Because 29/2 only appears twice over the 10-year period, I excluded it as the sa
 3. The thresholds `±2σ` and `[Q1 - 1.5 * IQR, Q3 + 1.5 * IQR]` are conventional statistical rules rather than physical climate thresholds.
 4. A 10-year period is not long enough to conclude long-term climate change trends for Helsinki.
 5. Because each sample has N = 10, its standardized score (z-score) is mathematically bounded by $z_{\max} = (N - 1) / \sqrt{N} = 9 / \sqrt{10} \approx 2.85$. This means that the "68-95-99.7" rule can't be applied, making the initial prediction (5%) impossible.
-6. The dataset starts in December 2016 (30 days) and ends on December 1,2026 (335 days), so annual anomaly percentage for those 2 years are not fully comprehensible.
+6. The dataset starts in December 2016 (30 days) and ends on December 1, 2026 (335 days), so annual anomaly percentage for those 2 years are not fully comparable.
