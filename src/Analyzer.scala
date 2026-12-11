@@ -3,6 +3,7 @@ import Analyzer.WeatherStatus.{Normal, UnusuallyCold, UnusuallyHot}
 
 import scala.io.Source
 import scala.math.*
+import java.time.LocalDate
 
 object Analyzer:
 
@@ -121,7 +122,7 @@ object Analyzer:
 
   val anomaliesInAYearIQR = classifiedDaysByIQR.filterNot(_._2 == Normal).groupBy(_._1.year).map( (year, status) => year -> status.size )
 
-  val anomaliesInAYearMean = classifiedDaysByMeanAndDeviation.filterNot(_._2 == Normal).groupBy(_._1.year).map( (year, status) => year->  status.size )
+  val anomaliesInAYearMean = classifiedDaysByMeanAndDeviation.filterNot(_._2 == Normal).groupBy(_._1.year).map( (year, status) => year -> status.size )
 
   val percentageIQR = daysPerYear.map( (year, days) =>
     val anomalies = anomaliesInAYearIQR.getOrElse(year, 0)
@@ -131,4 +132,28 @@ object Analyzer:
     val anomalies = anomaliesInAYearMean.getOrElse(year, 0)
     year -> (anomalies * 1.0 / days * 100)).toVector.sortBy( _._1)
 
+  // Group by month will get 12 group (12 same years in the 10-year period as a group) while group by month and year will get each seperate month in a year, meaning there will be 12 group in a year * 10 years = 120 groups
+  val anomaliesByMonthIQR = classifiedDaysByIQR.filterNot(_._2 == Normal).groupBy(_._1.month).map( (month, status) => month -> status.size ).toVector.sortBy( _._1)
+
+  val anomaliesByMonthMean = classifiedDaysByMeanAndDeviation.filterNot(_._2 == Normal).groupBy(_._1.month).map( (month, status) => month -> status.size ).toVector.sortBy( _._1 )
+
+  val sortedDays = classifiedDaysByIQR.filterNot( _._2 == Normal).sortBy( row => (row._1.year, row._1.month, row._1.day) )
+
+  // Find the consecutive extreme days (acc is Vector[Vector[(DailyWeather, WeatherStatus)] type and curr is (DailyWeather, WeatherStatus) tuple2, return back every consecutive days in a tuple encapsulate by a vector
+  val streak = sortedDays.foldLeft(Vector.empty[Vector[(DailyWeather, WeatherStatus)]])((acc, curr) =>
+    if acc.isEmpty then
+      Vector(Vector(curr))
+    else
+      val lastDay = acc.last.last // Find the yesterday (acc.last is Vector[(DailyWeather, WeatherStatus)] then last again takes the tuple), now current is today
+      if LocalDate.of(lastDay._1.year, lastDay._1.month, lastDay._1.day).plusDays(1) == LocalDate.of(curr._1.year, curr._1.month, curr._1.day) && lastDay._2 == curr._2 then
+        acc.init :+ (acc.last :+ curr) // a trick: acc.init take all except the last then we add the curr on the acc.last and add together (just like splitting and plus on the last part then conjugate again)
+      else
+        acc :+ Vector(curr) // just make a new Vector with 1 component
+  ).filter( _.size >= 2 ).sortBy( _.size ).reverse.map( smallStreak =>
+    val first = smallStreak.head._1
+    val last = smallStreak.last._1
+    val status = smallStreak.head._2
+    val duration = smallStreak.size
+    s"${first.year}/${first.month}/${first.day} - ${last.year}/${last.month}/${last.day}: $duration days($status)" // format: yyyy/mm/dd - yyyy/mm/dd: x days(status)
+  )
   source.close()

@@ -2,4 +2,4 @@
 - Delimiter: Data is separated by comma and wrapped in " "
 - Date format: no 0 before day that is less than 10, write in Year Month Day
 - Missing data: 1 missing data (day 31/5/2018 miss max and min temperature)
-- Amount of data: Start from 2/12/2016 - 2/12/2026 with 3652 records
+- Amount of data: Start from 2016-12-02 - 2026-12-01 with 3652 records

@@ -39,7 +39,7 @@
   println("Number of extreme cold days (by IQR): " + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold))
 
 // Print the total abnormal days by iqr
-  println(s"Number of anommalies (by IQR): ${Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
+  println(s"Number of anomalies (by IQR): ${Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDaysByIQR.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
 
 // Print the anomalies in which the mean and deviation method marks but not the iqr method
   println("Mean and deviation difference from iqr: " + Analyzer.meanDiffByIQR.size)
@@ -61,5 +61,15 @@
 // Print the percentage of anomalies in each year by the mean and deviation method
   println("The percentage of anomalies in each year by the mean and standard deviation method: ")
   Analyzer.percentageMean.foreach(println)
+
+// Print the total anomalies of every month in the 10-year period (12 groups) by the IQR methods:
+  println("Total anomalies in each month(by IQR): " +  Analyzer.anomaliesByMonthIQR)
+
+  // Print the total anomalies of every month in the 10-year period (12 groups) by the mean and standard deviation methods:
+  println("Total anomalies in each month(by mean and deviation): " + Analyzer.anomaliesByMonthMean)
+
+  // Print the streak of anomalies
+  println("Consecutive days that are anomalies: ")
+  Analyzer.streak.foreach(println)
 
 end analysis
