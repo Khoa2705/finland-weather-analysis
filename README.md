@@ -80,7 +80,7 @@ Because 29/2 only appears twice over the 10-year period, I excluded it as the sa
 
 ## Limitations
 1. The data is only taken from a single station in **Kaisaniemi**, which is close to the Baltic Sea (the sea helps moderate coastal temperatures).
-2. The sample size per calendar day is small (`N = 10`), so it may overlook some hidden patterns.
+2. The sample size per calendar day is small (`N = 10`), so it may overlook some hidden patterns (-16.4°C in 2024/1/3 was marked as normal in both methods).
 3. The thresholds `±2σ` and `[Q1 - 1.5 * IQR, Q3 + 1.5 * IQR]` are conventional statistical rules rather than physical climate thresholds.
 4. A 10-year period is not long enough to conclude long-term climate change trends for Helsinki.
 5. Because each sample has N = 10, its standardized score (z-score) is mathematically bounded by $z_{\max} = (N - 1) / \sqrt{N} = 9 / \sqrt{10} \approx 2.85$. This means that the "68-95-99.7" rule can't be applied, making the initial prediction (5%) impossible.

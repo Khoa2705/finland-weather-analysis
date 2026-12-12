@@ -25,11 +25,11 @@
   println(s"Number of anomalies: ${Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyHot) + Analyzer.classifiedDaysByMeanAndDeviation.count( _._2 == Analyzer.WeatherStatus.UnusuallyCold)}")
 
 // Print 10 hottest days
-  println("Top 10 hottest days: ")
+  println("Top 10 most unusually hot days (by z-score): ")
   Analyzer.top10Hottest.foreach(println)
 
 // Print 10 coldest days
-  println("Top 10 coldest days: ")
+  println("Top 10 most unusually cold days (by z-score): ")
   Analyzer.top10Coldest.foreach(println)
 
 // Print the unusually hot days by iqr
@@ -69,7 +69,7 @@
   println("Total anomalies in each month(by mean and deviation): " + Analyzer.anomaliesByMonthMean)
 
   // Print the streak of anomalies
-  println("Consecutive days that are anomalies: ")
+  println("Consecutive days that are anomalies (by IQR): ")
   Analyzer.streak.foreach(println)
 
 end analysis
